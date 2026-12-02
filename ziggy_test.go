@@ -29,7 +29,7 @@ func TestJSONPrintsTheConfig(t *testing.T) {
 func TestRoutesWithoutNamesAreLeftOut(t *testing.T) {
 	result := newApp(t).Command("ziggy:generate --json").AssertSuccessful()
 
-	for _, uri := range []string{`"articles"`, `"api\/version"`, `"uri":"{fallback}"`, `broadcasting`} {
+	for _, uri := range []string{`"articles"`, `"api/version"`, `"uri":"{fallback}"`, `broadcasting`} {
 		if strings.Contains(result.Stdout, uri) {
 			t.Errorf("the config includes the unnamed route %s", uri)
 		}
@@ -39,7 +39,7 @@ func TestRoutesWithoutNamesAreLeftOut(t *testing.T) {
 func TestTheURLFlagReplacesAppURL(t *testing.T) {
 	newApp(t).Command("ziggy:generate --json --url=https://example.com:8443/").
 		AssertSuccessful().
-		AssertOutputContains(`{"url":"https:\/\/example.com:8443","port":8443,`)
+		AssertOutputContains(`{"url":"https://example.com:8443","port":8443,`)
 }
 
 func TestTypesOnlyWritesOnlyTheDeclarations(t *testing.T) {

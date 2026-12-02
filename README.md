@@ -44,6 +44,19 @@ go run . ziggy:generate --types   # also writes resources/js/ziggy.d.ts
 Re-run the command whenever your routes change, for example from a Vite plugin or a
 `//go:generate` line of your own.
 
+### Formatting
+
+The generated files aren't formatted for your project, so tell your formatter to skip them. In the
+Laravel starter kit, add them to `fmt.ignorePatterns` in `vite.config.ts`, or `npm run check` will
+fail:
+
+```ts
+fmt: {
+    // ...
+    ignorePatterns: ['**/*.md', 'resources/views/**', 'resources/js/ziggy.*'],
+},
+```
+
 ## Route names
 
 Ziggy includes every route you've named, exactly as you named it:
@@ -56,7 +69,15 @@ admin.Get("/users", users.Index).Name("users.index") // "admin.users.index"
 ```
 
 Routes without a name are left out. Laravel's own named routes, such as `storage.local` and
-`storage.public` for your storage disks, are included, as they are in PHP Ziggy.
+`storage.public` for your storage disks, are included, as they are in PHP Ziggy. Laravel for Go
+registers them as fallbacks, so their parameter is `fallback` rather than PHP's `path`, which
+matches what `urls.Route` takes on the server:
+
+```ts
+route('storage.public', { fallback: 'avatars/1.png' }); // 'http://localhost/storage/avatars/1.png'
+```
+
+Leave them out with `ziggy.Except("storage.*")` if your frontend doesn't link to files.
 
 ## Usage
 
@@ -293,6 +314,7 @@ The generated `ziggy.js` and `ziggy.d.ts` match PHP Ziggy's, except:
   `routing.Number`, are Go functions, so their patterns can't be exported. This only affects
   `route().current()`, which may match a route whose constraint the URL would fail.
 - `bindings` is generated only for parameters with an explicit field, such as `{post:slug}`.
+- Slashes aren't escaped as `\/`, which linters flag as useless escapes.
 - `ziggy.d.ts` ends with `export declare const Ziggy: import('ziggy-js').Config;` instead of
   `export {};`, so `import { Ziggy } from './ziggy'` type-checks.
 - With no routes, `routes` is `{}`. PHP Ziggy writes `[]`, which makes `interface RouteList []`

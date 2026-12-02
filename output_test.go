@@ -15,7 +15,7 @@ func TestJSONMatchesPHPZiggy(t *testing.T) {
 
 	got := ziggy.NewConfig("http://localhost/", []ziggy.Route{index, show}).JSON()
 
-	want := `{"url":"http:\/\/localhost","port":null,"defaults":{},"routes":{"posts.index":{"uri":"posts","methods":["GET","HEAD"]},"posts.show":{"uri":"posts\/{post}","methods":["GET","HEAD"],"parameters":["post"],"bindings":{"post":"slug"}}}}`
+	want := `{"url":"http://localhost","port":null,"defaults":{},"routes":{"posts.index":{"uri":"posts","methods":["GET","HEAD"]},"posts.show":{"uri":"posts/{post}","methods":["GET","HEAD"],"parameters":["post"],"bindings":{"post":"slug"}}}}`
 	if got != want {
 		t.Errorf("got  %s\nwant %s", got, want)
 	}
@@ -31,7 +31,7 @@ func TestKeysFollowPHPZiggysOrder(t *testing.T) {
 
 	got := ziggy.NewConfig("https://example.com", []ziggy.Route{route}).JSON()
 
-	want := `{"uri":"files\/{path}","methods":["GET","HEAD"],"wheres":{"path":".*"},"domain":"{team}.example.com","parameters":["team","path"]}`
+	want := `{"uri":"files/{path}","methods":["GET","HEAD"],"wheres":{"path":".*"},"domain":"{team}.example.com","parameters":["team","path"]}`
 	if !strings.Contains(got, want) {
 		t.Errorf("got  %s\nwant it to contain %s", got, want)
 	}
@@ -54,12 +54,12 @@ func TestThePortComesFromTheURL(t *testing.T) {
 	}
 }
 
-func TestStringsAreEscapedLikePHP(t *testing.T) {
+func TestStringsAreEscapedLikePHPWithUnescapedSlashes(t *testing.T) {
 	route := ziggy.Route{Name: "a/b \"c\" \\ \u00e9 \U0001F600\n", URI: "/"}
 
 	got := ziggy.NewConfig("", []ziggy.Route{route}).JSON()
 
-	want := "\"a\\/b \\\"c\\\" \\\\ \\u00e9 \\ud83d\\ude00\\n\":"
+	want := "\"a/b \\\"c\\\" \\\\ \\u00e9 \\ud83d\\ude00\\n\":"
 	if !strings.Contains(got, want) {
 		t.Errorf("got  %s\nwant it to contain %s", got, want)
 	}

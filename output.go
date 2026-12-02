@@ -24,7 +24,8 @@ func NewConfig(url string, routes []Route) Config {
 	return Config{URL: url, Port: port(url), Routes: routes}
 }
 
-// JSON returns the config as JSON, as PHP Ziggy's toJson writes it.
+// JSON returns the config as JSON, as PHP Ziggy's toJson writes it, except
+// that slashes aren't escaped, so linters don't flag the generated ziggy.js.
 func (c Config) JSON() string {
 	var out strings.Builder
 	c.value().compact(&out)
@@ -269,8 +270,8 @@ func indent(out *strings.Builder, depth int) {
 	out.WriteString(strings.Repeat("    ", depth))
 }
 
-// writeString writes a JSON string as PHP's json_encode does: escaping
-// slashes, and writing characters outside ASCII as \u escapes.
+// writeString writes a JSON string as PHP's json_encode does with
+// JSON_UNESCAPED_SLASHES, writing characters outside ASCII as \u escapes.
 func writeString(out *strings.Builder, s string) {
 	out.WriteByte('"')
 	for _, r := range s {
@@ -279,8 +280,6 @@ func writeString(out *strings.Builder, s string) {
 			out.WriteString(`\"`)
 		case r == '\\':
 			out.WriteString(`\\`)
-		case r == '/':
-			out.WriteString(`\/`)
 		case r == '\b':
 			out.WriteString(`\b`)
 		case r == '\f':
