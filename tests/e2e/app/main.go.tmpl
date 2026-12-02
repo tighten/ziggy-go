@@ -1,0 +1,59 @@
+// An application with Ziggy installed and routes covering every case that
+// ziggy-js reads. run.sh copies it into a fresh module.
+package main
+
+import (
+	"net/http"
+
+	laravel "go.laravel.com"
+	"go.laravel.com/config"
+	"go.laravel.com/routing"
+	"go.laravel.com/web"
+
+	"github.com/tighten/ziggy-go"
+)
+
+func main() {
+	laravel.Run(laravel.Options{
+		Packages: []laravel.Package{ziggy.New()},
+		Routes: laravel.Routes{
+			Web:    webRoutes,
+			API:    apiRoutes,
+			Health: "/up",
+		},
+	})
+}
+
+func webRoutes(route *routing.Router, _ *config.Config) {
+	route.Get("/", ok).Name("welcome.show")
+
+	route.Get("/posts", ok).Name("posts.index")
+	route.Get("/articles", ok)
+	route.Get("/blog/{post:slug}", ok).Name("posts.show")
+	route.Match([]string{http.MethodPut, http.MethodPatch}, "/posts/{post}", ok).Name("posts.update")
+	route.Get("/posts/{post}/comments/{comment}", ok).Name("posts.comments.show")
+	route.Get("/files/{path...}", ok).Name("files.show")
+	route.Get("/archive/{year?}/{month?}", ok).Name("archive.show")
+	route.Match([]string{http.MethodGet, http.MethodPost}, "/search", ok).Name("search.show")
+	route.Any("/webhooks/stripe", ok).Name("webhooks.stripe")
+	route.Get("/orders/{order}", ok).Where("order", routing.Number).Name("orders.show")
+
+	route.Prefix("/admin").Name("admin.").Group(func(route *routing.Router) {
+		route.Get("/users", ok).Name("users.index")
+	})
+	route.Domain("{account}.example.com").Group(func(route *routing.Router) {
+		route.Get("/users/{user}", ok).Name("users.show")
+	})
+	route.Inertia("/pricing", "Pricing").Name("pricing")
+
+	route.Fallback(ok)
+}
+
+func apiRoutes(route *routing.Router, _ *config.Config) {
+	route.Get("/users", ok).Name("api.users.index")
+	route.Get("/version", ok)
+}
+
+func ok(*web.Request) *web.Response {
+	return web.Text("ok")
+}
