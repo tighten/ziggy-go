@@ -65,13 +65,13 @@ declare module 'ziggy-js' {
     "api.users.index": [],
     "storage.local": [
         {
-            "name": "fallback",
+            "name": "path",
             "required": true
         }
     ],
     "storage.public": [
         {
-            "name": "fallback",
+            "name": "path",
             "required": true
         }
     ]
